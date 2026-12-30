@@ -1,22 +1,4 @@
-# Lab Docker Compose : Microservices Spring Boot
-
-## Objectifs
-1. Expliquer pourquoi Docker est utile en microservices.
-2. Créer un Dockerfile multi-stage pour un microservice Spring Boot.
-3. Orchestrer plusieurs conteneurs (MySQL, Consul, Gateway, Client, Voiture, phpMyAdmin) via Docker Compose.
-4. Comprendre la différence entre `localhost` (machine hôte) et les noms DNS Docker (`mysql`, `consul`).
-5. Vérifier l’enregistrement automatique des services dans Consul.
-6. Diagnostiquer les problèmes classiques (ports, réseau, base, dépendances).
-
-## Scénario
-Une petite architecture microservices est déjà prête (Client, Voiture, Gateway). En local « classique », chaque service démarre séparément, et la configuration dépend souvent de fichiers et d’adresses fixes. Dans ce lab, tout sera démarré en un seul clic grâce à Docker Compose, et la découverte de services sera assurée par Consul.
-
-## Prérequis
-
-### Outils
-- Docker installé
-- Docker Compose disponible
-- Maven disponible (optionnel pour compiler localement)
+# TP 25
 
 ### Vérifications
 ```bash
