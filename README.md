@@ -1,14 +1,14 @@
 # TP 25
 
 ### Vérifications
-```bash
+
 docker --version
 docker compose version
 mvn -version   # si besoin
-```
 
-Exemple de sortie attendue :
-```text
+
+Sortie Console  :
+
 $ docker --version
 Docker version XX.X.X, build xxxxxxx
 
@@ -19,7 +19,7 @@ $ mvn -version
 Apache Maven 3.X.X
 Maven home: ...
 Java version: 17.X.X
-```
+
 
 ### Ports à vérifier
 S’assurer que ces ports ne sont pas déjà utilisés :
@@ -36,7 +36,7 @@ S’assurer que ces ports ne sont pas déjà utilisés :
 > Si un port est pris, Docker Compose échouera avec un message « port is already allocated ».
 
 ## Structure de travail
-```
+
 dossier-racine/
 ├── docker-compose.yml
 ├── clientService/
@@ -51,7 +51,7 @@ dossier-racine/
     ├── Dockerfile
     ├── pom.xml
     └── src/...
-```
+
 
 ## Étape 1 : Comprendre la logique « Docker + Microservices »
 
@@ -75,7 +75,7 @@ Objectif : créer une image Docker qui compile le projet puis lance le JAR compi
 
 Dans `clientService/`, créer un fichier `Dockerfile` :
 
-```dockerfile
+
 FROM maven:3.8.4-openjdk-17 AS builder
 WORKDIR /app
 COPY ./src ./src
@@ -87,7 +87,7 @@ VOLUME /tmp
 ARG JAR_FILE=target/*.jar
 COPY ${JAR_FILE} client-service.jar
 ENTRYPOINT ["java","-jar","/client-service.jar"]
-```
+
 
 Explication :
 - Première partie (« builder ») : on prend une image avec Maven, on copie le code, on exécute `mvn clean package` et on obtient un fichier `.jar` dans `target/`.
@@ -108,19 +108,19 @@ Changer uniquement le nom du JAR copié pour être cohérent, par exemple `voitu
 Objectif : valider qu’un Dockerfile fonctionne avant de passer à Compose.
 
 Depuis le dossier racine :
-```bash
-docker build -t client-service:1.0 ./clientService
-```
 
-Exemple de sortie attendue :
-```text
+docker build -t client-service:1.0 ./clientService
+
+
+Sortie Console :
+
 [+] Building XX.Xs (XX/XX) FINISHED
  => [builder 1/5] FROM docker.io/library/maven:3.8.4-openjdk-17
  => [builder 5/5] RUN mvn clean package
  => [stage-1 2/2] COPY target/*.jar client-service.jar
  => exporting to image
  => => naming to docker.io/library/client-service:1.0
-```
+
 
 Attendu : pas d’erreur Maven, l’image se construit correctement.
 
@@ -138,7 +138,7 @@ Objectif : définir l’infrastructure complète (MySQL, Consul, Gateway, Client
 
 Créer `docker-compose.yml` à la racine :
 
-```yaml
+
 version: '3'
 
 services:
@@ -233,7 +233,7 @@ services:
 networks:
   microservices-network:
     driver: bridge
-```
+
 
 ### « localhost » n’est pas correct en Docker
 Dans Compose, `mysql` est le nom DNS du conteneur MySQL et `consul` celui du conteneur Consul.
@@ -248,12 +248,12 @@ Dans Compose, `mysql` est le nom DNS du conteneur MySQL et `consul` celui du con
 Depuis le dossier racine :
 
 1. Construire et démarrer :
-```bash
-docker compose up -d --build
-```
 
-Exemple de sortie attendue :
-```text
+docker compose up -d --build
+
+
+Sortie Consol  :
+
 [+] Running 7/7
  ✔ Network dossier-racine_microservices-network  Created
  ✔ Container mysql-container1                    Started
@@ -262,14 +262,14 @@ Exemple de sortie attendue :
  ✔ Container dossier-racine-gateway-service-1    Started
  ✔ Container dossier-racine-client-service-1     Started
  ✔ Container dossier-racine-voiture-service-1    Started
-```
-2. Vérifier l’état :
-```bash
-docker compose ps
-```
 
-Exemple de sortie attendue :
-```text
+2. Vérifier l’état :
+
+docker compose ps
+
+
+Sortie Consol  :
+
 NAME                               SERVICE           STATUS   PORTS
 consul-container                   consul            Up       0.0.0.0:8500->8500/tcp
 mysql-container1                   mysql             Up       0.0.0.0:3306->3306/tcp
@@ -277,15 +277,15 @@ dossier-racine-gateway-service-1   gateway-service   Up       0.0.0.0:8888->8888
 dossier-racine-client-service-1    client-service    Up       0.0.0.0:8088->8088/tcp
 dossier-racine-voiture-service-1   voiture-service   Up       0.0.0.0:8089->8089/tcp
 dossier-racine-phpmyadmin-1        phpmyadmin        Up       0.0.0.0:8081->80/tcp
-```
+
 3. Vérifier les logs (si besoin) :
-```bash
+
 docker compose logs -f consul
 docker compose logs -f client-service
-```
 
-Exemple de sortie attendue :
-```text
+
+Sortie Consol  :
+
 $ docker compose logs -f consul
 consul-container  | ==> Starting Consul agent...
 consul-container  | ==> Consul agent running!
@@ -293,7 +293,7 @@ consul-container  | ==> Consul agent running!
 $ docker compose logs -f client-service
 client-service-1  | Tomcat started on port(s): 8088 (http)
 client-service-1  | Started ... in X.XXX seconds
-```
+
 
 ## Étape 7 : Vérifications (résultats attendus)
 
